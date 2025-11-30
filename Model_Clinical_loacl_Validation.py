@@ -21,7 +21,7 @@ print(f"Data path: {H5_PATH}")
 # Verify files exist
 assert os.path.exists(MODEL_PATH), f"Model not found: {MODEL_PATH}"
 assert os.path.exists(H5_PATH), f"Data not found: {H5_PATH}"
-print("\n✅ All files found!")
+print("\n All files found!")
 # ========== CELL 2: Load Clinical Data ==========
 with h5py.File(H5_PATH, 'r') as f:
     X = f['signals'][:]
@@ -39,9 +39,9 @@ print(f"\nExpected by model: (N, 5000, 12)")
 print(f"Your data shape:   {X.shape}")
 
 if X.shape[1:] != (5000, 12):
-    print("\n⚠️ WARNING: Data shape mismatch!")
+    print("\n WARNING: Data shape mismatch!")
 else:
-    print("\n✅ Data shape matches model requirements!")
+    print("\n Data shape matches model requirements!")
 
     # ========== CELL 3: Define Model Architecture & Load ==========
 import torch.nn as nn
@@ -101,10 +101,10 @@ print("Loading model weights...")
 try:
     # Try loading the full model
     model = torch.load(MODEL_PATH, map_location=device, weights_only=False)
-    print("✅ Loaded full model directly")
+    print(" Loaded full model directly")
 except AttributeError:
     # If that fails, instantiate architecture and load state_dict
-    print("⚠️ Loading as state_dict instead...")
+    print(" Loading as state_dict instead...")
     checkpoint = torch.load(MODEL_PATH, map_location=device, weights_only=False)
     
     model = ECG_CNN_GRU_Attn(n_leads=12, n_classes=5)
@@ -129,7 +129,7 @@ print("="*60)
 print(f"Model type: {type(model).__name__}")
 print(f"Device: {device}")
 print(f"Number of parameters: {sum(p.numel() for p in model.parameters()):,}")
-print("\n✅ Model ready for inference!")
+print("\n Model ready for inference!")
 # ========== CELL 4: Make Predictions ==========
 print("Running predictions...\n")
 
@@ -142,7 +142,7 @@ print(f"Expected: (batch_size, 5000, 12)")
 
 # Handle dimension mismatch
 if X_tensor.ndim == 2:
-    print("⚠️ Adding batch dimension...")
+    print(" Adding batch dimension...")
     X_tensor = X_tensor.unsqueeze(0)
 elif X_tensor.ndim != 3:
     raise ValueError(f"Unexpected tensor dimensions: {X_tensor.shape}")
@@ -209,7 +209,7 @@ if attn_weights is not None:
         print(f"  Min: {attn[i].min():.4f}, Max: {attn[i].max():.4f}, Mean: {mean_attn:.4f}")
         print(f"  Most important timestep: {attn[i].argmax()} (weight: {attn[i].max():.4f})\n")
 else:
-    print("ℹ️ No attention weights available from model output")
+    print(" No attention weights available from model output")
  # ========== CELL 6: Compare with Ground Truth Diagnosis ==========
 print("="*60)
 print("COMPARISON WITH CLINICAL DIAGNOSIS")
@@ -231,7 +231,7 @@ for i, case_id in enumerate(ids):
         
         if preds[i][sttc_idx] == 1:
             # Model correctly identified STTC
-            print(f"\n  ✅ VALIDATION RESULT: CORRECT")
+            print(f"\n   VALIDATION RESULT: CORRECT")
             print(f"  • Model prediction matches clinical diagnosis")
             print(f"  • STTC confidence: {probs[i][sttc_idx]*100:.1f}%")
             
@@ -243,12 +243,12 @@ for i, case_id in enumerate(ids):
             
         else:
             # Model prediction differs from clinical diagnosis
-            print(f"\n  ⚠️ VALIDATION RESULT: DISCREPANCY")
+            print(f"\n   VALIDATION RESULT: DISCREPANCY")
             print(f"  • STTC confidence: {probs[i][sttc_idx]*100:.1f}%")
             print(f"  • Model detected: {', '.join(predicted_classes)}")
     
     except ValueError:
-        print(f"  ⚠️ Error: STTC class not found in CLASS_NAMES")
+        print(f"   Error: STTC class not found in CLASS_NAMES")
 
 # Summary statistics
 print("\n" + "="*60)
@@ -399,11 +399,11 @@ for idx, lead_name in enumerate(leads):
     max_st = st_segment.max() - baseline
     
     # Flag if elevated (>0.5 normalized units)
-    elevated = "⚠️ YES" if mean_st > 0.5 else "No"
+    elevated = " YES" if mean_st > 0.5 else "No"
     
     print(f"{lead_name:<6} {mean_st:>9.3f} {max_st:>9.3f}  {elevated}")
 
-print("\n💡 Clinical Note:")
+print("\n Clinical Note:")
 print("   ST elevation in V1-V6 (anterior leads) → suggests anterior MI")
 print("   ST elevation in II, III, aVF (inferior leads) → suggests inferior MI")
 print("   Early repolarization typically shows:")
