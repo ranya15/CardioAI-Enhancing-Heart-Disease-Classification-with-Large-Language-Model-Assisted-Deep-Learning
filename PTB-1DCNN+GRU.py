@@ -214,12 +214,12 @@ def train_loop(model, train_loader, val_loader, num_epochs=50, patience=8, clip_
             best_f1 = val_f1
             patience_ctr = 0
             torch.save(model.state_dict(), best_path)
-            print(f"  ✅ New best model (F1={best_f1:.4f}) saved.")
+            print(f"   New best model (F1={best_f1:.4f}) saved.")
         else:
             patience_ctr += 1
-            print(f"  ⚠ No improvement. patience {patience_ctr}/{patience}")
+            print(f"   No improvement. patience {patience_ctr}/{patience}")
             if patience_ctr >= patience:
-                print("  ⏹ Early stopping triggered.")
+                print("   Early stopping triggered.")
                 break
 
     model.load_state_dict(torch.load(best_path, map_location=device))
@@ -256,14 +256,14 @@ plt.title("Confusion Matrix")
 plt.xlabel("Predicted Labels")
 plt.ylabel("True Labels")
 plt.show()
-# 🔍 Final sanity check after training
+#  Final sanity check after training
 print("\n===== Model Output Information (Post-Training Check) =====")
 
-# 1️⃣ From model final layer
+#  From model final layer
 if hasattr(model.fc[-1], "out_features"):
     print(f"Number of labels (from model final layer): {model.fc[-1].out_features}")
 
-# 2️⃣ From dataset labels
+#  From dataset labels
 try:
     with h5py.File(H5_PATH, "r") as f:
         labels = f["labels"][:]
@@ -271,13 +271,13 @@ try:
 except Exception as e:
     print(f"Could not load labels from file: {e}")
 
-# 3️⃣ From a test batch
+#  From a test batch
 sample_input, _ = next(iter(test_loader))
 sample_input = sample_input.to(device)
 with torch.no_grad():
     output, _ = model(sample_input)
 print(f"Model output shape: {tuple(output.shape)}  -->  Predicted labels per sample: {output.shape[1]}")
-# 🧩 Save the entire model (architecture + weights)
+#  Save the entire model (architecture + weights)
 FULL_MODEL_PATH = "ecg_cnn_gru_attn_full.pth"
 torch.save(model, FULL_MODEL_PATH)
 print(f"✅ Full model (structure + weights) saved at: {FULL_MODEL_PATH}")
