@@ -42,7 +42,7 @@ if waveform_block is None:
     raise ValueError("Waveform section not detected")
 
 records = list(waveform_block)
-print(f"\n✅ Total waveform elements found: {len(records)}")
+print(f"\n Total waveform elements found: {len(records)}")
 print("   (Note: 1 = full ECG, 2 = full ECG + representative beats)")
 # ========== CELL 3: Create Index File ==========
 # We only have 1 actual ECG recording
@@ -57,7 +57,7 @@ df_index = pd.DataFrame(index_data)
 index_csv_path = os.path.join(OUTPUT_DIR, "clinical_ecg_index.csv")
 df_index.to_csv(index_csv_path, index=False)
 
-print("✅ ECG Index file created:", index_csv_path)
+print(" ECG Index file created:", index_csv_path)
 print("\nPatient Information:")
 print(df_index.to_string(index=False))
 # ========== CELL 4: Select Indices ==========
@@ -136,7 +136,7 @@ def decode_base64_waveform(b64_string, num_leads=12):
     waveform = np.array(samples).reshape(samples_per_lead, num_leads)
     return waveform
 
-print("✅ Clinical preprocessing functions defined (FIXED)")
+print(" Clinical preprocessing functions defined (FIXED)")
 print("Changes from original:")
 print("  • Wider bandpass: 0.05-100 Hz (was 0.5-45 Hz)")
 print("  • Baseline wander removal added (with odd kernel fix)")
@@ -154,14 +154,14 @@ metadata = []
 
 ns = "{http://www3.medical.philips.com}"
 
-print("✅ Searching for Philips waveforms...")
+print(" Searching for Philips waveforms...")
 
 waveform_elem = root.find(f".//{ns}parsedwaveforms")
 
 if waveform_elem is None:
-    print("❌ No parsedwaveforms found in the entire file")
+    print(" No parsedwaveforms found in the entire file")
 else:
-    print("✅ parsedwaveforms tag FOUND")
+    print(" parsedwaveforms tag FOUND")
     
     raw_text = waveform_elem.text.strip()
     decoded_bytes = base64.b64decode(raw_text)
@@ -178,11 +178,11 @@ else:
     total_samples = valid_length // num_leads
     waveform = data.reshape((total_samples, num_leads))
     
-    print(f"✅ Raw ECG shape: {waveform.shape}")
+    print(f" Raw ECG shape: {waveform.shape}")
     print(f"Original sampling rate: {fs} Hz")
     print(f"Original duration: {total_samples/fs:.2f} seconds")
     
-    # ⭐ USE CLINICAL PREPROCESSING
+    #  USE CLINICAL PREPROCESSING
     processed_leads = []
     for lead in range(num_leads):
         sig = waveform[:, lead].astype(float)
@@ -202,13 +202,13 @@ else:
     })
     
     print("\n" + "="*60)
-    print(f"✅ ECG signals extracted: {len(signals)}")
+    print(f" ECG signals extracted: {len(signals)}")
     if signals:
-        print(f"✅ Final model input shape: {signals[0].shape}")
-        print(f"✅ Preprocessing: Clinical-grade (gentler filtering)")
+        print(f" Final model input shape: {signals[0].shape}")
+        print(f" Preprocessing: Clinical-grade (gentler filtering)")
         # ========== CELL 7: Save to HDF5 ==========
 if len(signals) == 0:
-    print("❌ ERROR: No signals extracted! Check XML parsing.")
+    print(" ERROR: No signals extracted! Check XML parsing.")
 else:
     signals = np.array(signals, dtype=np.float32)
     labels = np.zeros((len(signals), 5), dtype=np.float32)
@@ -219,7 +219,7 @@ else:
         f.create_dataset('ids', data=np.array(ids, dtype='S'), compression='gzip')
     
     print("="*60)
-    print("✅ HDF5 FILE SAVED SUCCESSFULLY")
+    print(" HDF5 FILE SAVED SUCCESSFULLY")
     print("="*60)
     print(f"Location: {OUTPUT_H5}")
     print(f"Signals shape: {signals.shape}")
@@ -231,7 +231,7 @@ else:
     df_meta = pd.DataFrame(metadata)
     meta_csv_path = os.path.join(OUTPUT_DIR, "clinical_metadata.csv")
     df_meta.to_csv(meta_csv_path, index=False)
-    print(f"\n✅ Metadata saved: {meta_csv_path}")
+    print(f"\n Metadata saved: {meta_csv_path}")
 def plot_ecg(signal, fs, leads, n_samples=1000, title="ECG"):
     t = np.arange(min(signal.shape[0], n_samples)) / fs
     n_leads = signal.shape[1]
