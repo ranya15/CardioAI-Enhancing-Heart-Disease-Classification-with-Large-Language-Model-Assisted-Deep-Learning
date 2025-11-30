@@ -271,7 +271,7 @@ with h5py.File(h5_path, "w") as f:
 
         n_written = new_size
 
-print(f"✅ Processed {n_written} signals, skipped {len(skipped_records)}.")
+print(f" Processed {n_written} signals, skipped {len(skipped_records)}.")
 with h5py.File(h5_path, "r") as f:
     all_ids = list(f["ids"][:])
     all_ids = [id.decode() if isinstance(id, bytes) else id for id in all_ids]  # decode bytes if needed
