@@ -308,14 +308,14 @@ def train_model(model, model_name, train_loader, val_loader, criterion, optimize
             patience_ctr = 0
             torch.save(model.state_dict(), best_path)
             if verbose:
-                print(f"  ✅ {model_name}: new best (F1={best_f1:.4f}) saved -> {best_path}")
+                print(f"   {model_name}: new best (F1={best_f1:.4f}) saved -> {best_path}")
         else:
             patience_ctr += 1
             if verbose:
-                print(f"  ⚠ {model_name}: no improvement. patience {patience_ctr}/{patience}")
+                print(f"   {model_name}: no improvement. patience {patience_ctr}/{patience}")
             if patience_ctr >= patience:
                 if verbose:
-                    print(f"  ⏹ {model_name}: early stopping.")
+                    print(f"   {model_name}: early stopping.")
                 break
 
     # load best
@@ -414,9 +414,9 @@ try:
         models = [m['name'] for m in response.json().get('models', [])]
         print(f"Available models: {models}")
     else:
-        print("⚠️  Ollama server issue")
+        print("  Ollama server issue")
 except:
-    print("❌ Ollama not running. Start with: nohup ollama serve &")
+    print(" Ollama not running. Start with: nohup ollama serve &")
 class LLMOptimizer:
     """LLM-based hyperparameter optimizer using Ollama"""
     
@@ -448,7 +448,7 @@ class LLMOptimizer:
             response.raise_for_status()
             return response.json().get("response", "")
         except Exception as e:
-            print(f"⚠️  Ollama error: {e}")
+            print(f"  Ollama error: {e}")
             return ""
     
     def _build_prompt(self, search_space, previous_trials):
@@ -526,7 +526,7 @@ Your suggestions:"""
                 
                 return cleaned
         except Exception as e:
-            print(f"⚠️  Parsing error: {e}. Using random fallback.")
+            print(f"  Parsing error: {e}. Using random fallback.")
         
         # Fallback: random sampling
         return self._random_sample(search_space)
@@ -661,7 +661,7 @@ def optimize_model_with_llm(
             previous_trials=optimizer.trial_history
         )
         
-        print(f"\n📋 LLM Suggested Hyperparameters:")
+        print(f"\n LLM Suggested Hyperparameters:")
         for k, v in params.items():
             print(f"   {k}: {v}")
         
@@ -735,7 +735,7 @@ def optimize_model_with_llm(
             )
             
             # Train model using your existing train_model function
-            print(f"🚀 Training for {num_epochs_trial} epochs...")
+            print(f" Training for {num_epochs_trial} epochs...")
             model, best_f1 = train_model(
                 model, 
                 f"{model_name}_trial{trial_num+1}",
@@ -751,7 +751,7 @@ def optimize_model_with_llm(
             )
             
             # Evaluate on test set
-            print(f"📊 Evaluating...")
+            print(f" Evaluating...")
             acc, f1, preds, targets = evaluate(model, test_loader, verbose=False)
             
             results = {
@@ -759,7 +759,7 @@ def optimize_model_with_llm(
                 'f1_score': f1
             }
             
-            print(f"\n✅ Results:")
+            print(f"\n Results:")
             print(f"   Accuracy:  {acc:.4f} ({acc*100:.2f}%)")
             print(f"   F1-Score:  {f1:.4f}")
             
@@ -767,7 +767,7 @@ def optimize_model_with_llm(
             optimizer.record_trial(params, results)
             
         except Exception as e:
-            print(f"\n❌ Trial failed: {e}")
+            print(f"\n Trial failed: {e}")
             import traceback
             traceback.print_exc()
             continue
@@ -776,16 +776,16 @@ def optimize_model_with_llm(
     best = optimizer.get_best_trial(metric='f1_score')
     
     if best is None:
-        print(f"\n❌ No successful trials for {model_name}")
+        print(f"\n No successful trials for {model_name}")
         return None
     
     print(f"\n{'='*70}")
     print(f"OPTIMIZATION COMPLETE - {model_name.upper()}")
     print(f"{'='*70}")
-    print(f"\n🏆 Best hyperparameters:")
+    print(f"\n Best hyperparameters:")
     for k, v in best['params'].items():
         print(f"   {k}: {v}")
-    print(f"\n📈 Best results:")
+    print(f"\n Best results:")
     print(f"   F1-Score:  {best['f1_score']:.4f}")
     print(f"   Accuracy:  {best['accuracy']:.4f}")
     
@@ -805,7 +805,7 @@ def optimize_model_with_llm(
     with open(results_file, 'w') as f:
         json.dump(results_dict, f, indent=2, default=str)
     
-    print(f"\n💾 Results saved to: {results_file}")
+    print(f"\n Results saved to: {results_file}")
     
     return results_dict
 def run_llm_optimization_experiment(n_trials_per_model=3):
@@ -864,7 +864,7 @@ def run_llm_optimization_experiment(n_trials_per_model=3):
     # Save comparison
     comparison_file = f"llm_optimization_comparison_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
     df_comparison.to_csv(comparison_file, index=False)
-    print(f"\n💾 Comparison saved to: {comparison_file}")
+    print(f"\n Comparison saved to: {comparison_file}")
     
     return all_results, df_comparison
 # Run LLM optimization for all models
@@ -884,11 +884,11 @@ def compare_llm_vs_baseline(llm_results, baseline_results_file="compare_models_s
     # Load baseline results if they exist
     try:
         baseline_df = pd.read_csv(baseline_results_file)
-        print("📊 Baseline Results:")
+        print(" Baseline Results:")
         print(baseline_df.to_string(index=False))
         print()
     except:
-        print("⚠️  No baseline results file found. Run the baseline experiment first.\n")
+        print("  No baseline results file found. Run the baseline experiment first.\n")
         baseline_df = None
     
     # LLM results
@@ -901,7 +901,7 @@ def compare_llm_vs_baseline(llm_results, baseline_results_file="compare_models_s
         })
     
     llm_df = pd.DataFrame(llm_data)
-    print("🤖 LLM-Optimized Results:")
+    print(" LLM-Optimized Results:")
     print(llm_df.to_string(index=False))
     
     # Combined comparison if baseline exists
@@ -962,7 +962,7 @@ def visualize_best_hyperparameters(llm_results):
     plt.savefig('llm_best_hyperparameters.png', dpi=300, bbox_inches='tight')
     plt.show()
     
-    print("📊 Visualization saved to: llm_best_hyperparameters.png")
+    print(" Visualization saved to: llm_best_hyperparameters.png")
 
 # Run visualization
 visualize_best_hyperparameters(llm_results)
