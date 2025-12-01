@@ -1,0 +1,3 @@
+Our project, CardioAI, is a hybrid deep learning model optimized with the LLM (LLaMA-3) that analyzes 12-lead ECG signals and classifies five heart diseases with state-of-the-art accuracy of 95.55% and an F1-score of 0.974. The model integrates CNNs to extract detailed waveform features, BiGRUs to capture temporal heartbeat patterns, and an additive attention mechanism to focus on the most diagnostically relevant segments.
+
+To make the results interpretable and clinically useful, we also used a large language model to generate clear, doctor-style reports. We validated our system not only on benchmark datasets but also on real ECG data, confirming that the model performs reliably in real-world clinical settings.
